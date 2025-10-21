@@ -42,84 +42,6 @@ class FixParser(object):
     from a network connection, and returning complete messages as they
     are delivered, potentially in multiple fragments."""
 
-    def __init__(self):
-        """Constructor."""
-
-        # Internal buffer used to accumulate message data.
-        self.buf = b""
-
-        # Parsed "tag=value" pairs, removed from the buffer, but not
-        # yet returned as a message.
-        self.pairs = []
-
-        # Copy raw field length tags.
-        self.raw_len_tags = RAW_LEN_TAGS[:]
-
-        # Copy raw field data tags.
-        self.raw_data_tags = RAW_DATA_TAGS[:]
-
-        # Parsed length of data field.
-        self.raw_len = 0
-        return
-
-    def add_raw(self, length_tag, value_tag):
-        """Define the tags used for a private raw data field.
-
-        :param length_tag: tag number of length field.
-        :param value_tag: tag number of value field.
-
-        Data fields are not terminated by the SOH character as is usual for
-        FIX, but instead have a second, preceding field that specifies the
-        length of the value in bytes.  The parser is initialised with all the
-        data fields defined in FIX.5.0, but if your application uses private
-        data fields, you can add them here, and the parser will process them
-        correctly. """
-
-        self.raw_len_tags.append(length_tag)
-        self.raw_data_tags.append(value_tag)
-        return
-
-    def remove_raw(self, length_tag, value_tag):
-        """Remove the tags for a data type field.
-
-        :param length_tag: tag number of the length field.
-        :param value_tag: tag number of the value field.
-
-        You can remove either private or standard data field definitions in
-        case a particular application uses them for a field of a different
-        type. """
-
-        self.raw_len_tags.remove(length_tag)
-        self.raw_data_tags.remove(value_tag)
-        return
-
-    def reset(self):
-        """Reset the internal parser state.
-
-        This will discard any appended buffer content, and any fields
-        parsed so far."""
-
-        self.buf = b""
-        self.pairs = []
-        self.raw_len = 0
-        return
-
-    def append_buffer(self, buf):
-        """Append a byte string to the parser buffer.
-
-        :param buf: byte string to append.
-
-        The parser maintains an internal buffer of bytes to be parsed.
-        As raw data is read, it can be appended to this buffer.  Each
-        call to get_message() will try to remove the bytes of a
-        complete messages from the head of the buffer."""
-        self.buf += fix_val(buf)
-        return
-
-    def get_buffer(self):
-        """Return a reference to the internal buffer."""
-        return self.buf
-
     def get_message(self):
         """Process the accumulated buffer and return the first message.
 
@@ -202,6 +124,84 @@ class FixParser(object):
         self.pairs = self.pairs[index + 1:]
 
         return m
+
+    def remove_raw(self, length_tag, value_tag):
+        """Remove the tags for a data type field.
+
+        :param length_tag: tag number of the length field.
+        :param value_tag: tag number of the value field.
+
+        You can remove either private or standard data field definitions in
+        case a particular application uses them for a field of a different
+        type. """
+
+        self.raw_len_tags.remove(length_tag)
+        self.raw_data_tags.remove(value_tag)
+        return
+
+    def __init__(self):
+        """Constructor."""
+
+        # Internal buffer used to accumulate message data.
+        self.buf = b""
+
+        # Parsed "tag=value" pairs, removed from the buffer, but not
+        # yet returned as a message.
+        self.pairs = []
+
+        # Copy raw field length tags.
+        self.raw_len_tags = RAW_LEN_TAGS[:]
+
+        # Copy raw field data tags.
+        self.raw_data_tags = RAW_DATA_TAGS[:]
+
+        # Parsed length of data field.
+        self.raw_len = 0
+        return
+
+    def add_raw(self, length_tag, value_tag):
+        """Define the tags used for a private raw data field.
+
+        :param length_tag: tag number of length field.
+        :param value_tag: tag number of value field.
+
+        Data fields are not terminated by the SOH character as is usual for
+        FIX, but instead have a second, preceding field that specifies the
+        length of the value in bytes.  The parser is initialised with all the
+        data fields defined in FIX.5.0, but if your application uses private
+        data fields, you can add them here, and the parser will process them
+        correctly. """
+
+        self.raw_len_tags.append(length_tag)
+        self.raw_data_tags.append(value_tag)
+        return
+
+    def append_buffer(self, buf):
+        """Append a byte string to the parser buffer.
+
+        :param buf: byte string to append.
+
+        The parser maintains an internal buffer of bytes to be parsed.
+        As raw data is read, it can be appended to this buffer.  Each
+        call to get_message() will try to remove the bytes of a
+        complete messages from the head of the buffer."""
+        """TODO: Implement this function"""
+        pass
+
+    def reset(self):
+        """Reset the internal parser state.
+
+        This will discard any appended buffer content, and any fields
+        parsed so far."""
+
+        self.buf = b""
+        self.pairs = []
+        self.raw_len = 0
+        return
+
+    def get_buffer(self):
+        """Return a reference to the internal buffer."""
+        return self.buf
 
 
 ########################################################################
