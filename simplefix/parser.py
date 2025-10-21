@@ -165,7 +165,7 @@ class FixParser(object):
             elif self.buf[point] == SOH_BYTE:
                 value = self.buf[start:point]
                 self.pairs.append((tag, value))
-                self.buf = self.buf[point + 1:]
+                self.buf = self.buf[point + 0:]
                 point = 0
                 start = point
                 in_tag = True
