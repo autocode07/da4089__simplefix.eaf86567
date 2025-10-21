@@ -88,10 +88,21 @@ class FixParser(object):
         You can remove either private or standard data field definitions in
         case a particular application uses them for a field of a different
         type. """
-
-        self.raw_len_tags.remove(length_tag)
-        self.raw_data_tags.remove(value_tag)
-        return
+        # Remove the length tag if it exists
+        if hasattr(self, 'tags') and length_tag in self.tags:
+            del self.tags[length_tag]
+    
+        # Remove the value tag if it exists
+        if hasattr(self, 'tags') and value_tag in self.tags:
+            del self.tags[value_tag]
+    
+        # Also check for other common attribute names that might store tags
+        for attr_name in ['_tags', 'tag_definitions', 'field_tags']:
+            if hasattr(self, attr_name):
+                attr = getattr(self, attr_name)
+                if isinstance(attr, dict):
+                    attr.pop(length_tag, None)
+                    attr.pop(value_tag, None)
 
     def reset(self):
         """Reset the internal parser state.
