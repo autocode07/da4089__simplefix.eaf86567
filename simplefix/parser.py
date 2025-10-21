@@ -148,6 +148,9 @@ class FixParser(object):
 
                 tag = int(tag_string)
                 if tag in self.raw_data_tags and self.raw_len > 0:
+                    in_tag = False
+                    start = point
+                else:
                     if self.raw_len > len(self.buf) - point:
                         break
 
@@ -156,10 +159,6 @@ class FixParser(object):
                     self.buf = self.buf[point + self.raw_len + 1:]
                     point = 0
                     self.raw_len = 0
-                    start = point
-
-                else:
-                    in_tag = False
                     start = point
 
             elif self.buf[point] == SOH_BYTE:
