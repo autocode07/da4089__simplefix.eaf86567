@@ -113,8 +113,9 @@ class FixParser(object):
         As raw data is read, it can be appended to this buffer.  Each
         call to get_message() will try to remove the bytes of a
         complete messages from the head of the buffer."""
-        self.buf += fix_val(buf)
-        return
+        if not hasattr(self, 'buf'):
+            self.buf = b''
+        self.buf += buf
 
     def get_buffer(self):
         """Return a reference to the internal buffer."""
