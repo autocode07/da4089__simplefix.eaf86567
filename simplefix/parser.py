@@ -142,36 +142,6 @@ class FixParser(object):
         tag = 0
 
         while point < len(self.buf):
-            if in_tag and self.buf[point] == EQUALS_BYTE:
-                tag_string = self.buf[start:point]
-                point += 1
-
-                tag = int(tag_string)
-                if tag in self.raw_data_tags and self.raw_len > 0:
-                    if self.raw_len > len(self.buf) - point:
-                        break
-
-                    value = self.buf[point:point + self.raw_len]
-                    self.pairs.append((tag, value))
-                    self.buf = self.buf[point + self.raw_len + 1:]
-                    point = 0
-                    self.raw_len = 0
-                    start = point
-
-                else:
-                    in_tag = False
-                    start = point
-
-            elif self.buf[point] == SOH_BYTE:
-                value = self.buf[start:point]
-                self.pairs.append((tag, value))
-                self.buf = self.buf[point + 1:]
-                point = 0
-                start = point
-                in_tag = True
-
-                if tag in self.raw_len_tags:
-                    self.raw_len = int(value)
 
             point += 1
 
@@ -182,9 +152,6 @@ class FixParser(object):
         while self.pairs and self.pairs[0][0] != 8:
             # Discard pairs until we find the beginning of a message.
             self.pairs.pop(0)
-
-        if len(self.pairs) == 0:
-            return None
 
         # Look for checksum.
         index = 0
